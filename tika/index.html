@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kalkulator Zakat Pertanian</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet" />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            height: 100vh;
+
+            background:
+                linear-gradient(135deg, rgba(25,118,210,0.65), rgba(61,141,243,0.65), rgba(30,136,229,0.65)),
+                url('https://images.unsplash.com/photo-1500382017468-9049fed747ef?auto=format&fit=crop&w=1500&q=80');
+            background-size: 400% 400%, cover;
+            background-position: 0% 50%, center;
+            animation: gradientMove 12s ease infinite;
+
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            color: white;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%, center; }
+            50% { background-position: 100% 50%, center; }
+            100% { background-position: 0% 50%, center; }
+        }
+
+        .card {
+            width: 90%;
+            max-width: 420px;
+            padding: 35px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(18px);
+            box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+            color: white;
+            animation: fadeIn 1s ease;
+            box-sizing: border-box;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            text-align: center;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.35);
+            color: white;
+            margin-top: 5px;
+            font-size: 1em;
+            font-family: inherit;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        input::placeholder {
+            color: #e0e0e0;
+        }
+
+        select {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20width%3D%2210%22%20height%3D%227%22%20viewBox%3D%220%200%2010%207%22%20xmlns%3D%22http://www.w3.org/2000/svg%22%3E%3Cpath%20d%3D%22M0%200l5%207%205-7H0z%22%20fill%3D%22white%22/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 10px 7px;
+        }
+
+        select option {
+            background: rgba(0, 70, 160, 0.9) !important;
+            color: white !important;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #bbddff;
+            box-shadow: 0 0 0 3px rgba(187, 221, 255, 0.3);
+            background: rgba(255,255,255,0.25);
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            background: #0d47a1;
+            border: none;
+            color: white;
+            margin-top: 25px;
+            font-size: 1em;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        button:hover {
+            background: #08306e;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Kalkulator Zakat Pertanian</h2>
+
+    <!-- Dropdown Tanaman -->
+    <label for="tanaman">Pilih jenis tanaman</label>
+    <select id="tanaman">
+        <option value="" disabled selected>— Pilih jenis tanaman —</option>
+        <option value="653" data-nama="Padi/Gandum/Jagung">Padi / Gandum / Jagung (nisab 653 kg)</option>
+        <option value="400" data-nama="Kacang-kacangan">Kacang-kacangan (nisab 400 kg)</option>
+        <option value="653" data-nama="Buah">Buah (nisab 653 kg)</option>
+    </select>
+
+    <!-- Input hasil panen -->
+    <label for="hasil">Total hasil panen (kg)</label>
+    <input type="number" id="hasil" placeholder="Contoh: 1200" min="0" />
+
+    <!-- Dropdown pengairan -->
+    <label for="metode">Jenis pengairan</label>
+    <select id="metode">
+        <option value="" disabled selected>— Pilih jenis pengairan —</option>
+        <option value="0.10">Hujan / tanpa biaya (10%)</option>
+        <option value="0.05">Irigasi / dengan biaya (5%)</option>
+        <option value="0.075">Campuran (7.5%)</option>
+    </select>
+
+    <button id="hitungBtn">Hitung Zakat</button>
+</div>
+
+<script>
+document.getElementById('hitungBtn').addEventListener('click', () => {
+    const tanamanSelect = document.getElementById('tanaman');
+    const metodeSelect = document.getElementById('metode');
+
+    const nisab = parseFloat(tanamanSelect.value);
+    const tarif = parseFloat(metodeSelect.value);
+
+    // Validasi tanaman
+    if (!nisab) {
+        alert('Silakan pilih jenis tanaman terlebih dahulu!');
+        return;
+    }
+
+    // Validasi pengairan
+    if (!tarif) {
+        alert('Silakan pilih jenis pengairan!');
+        return;
+    }
+
+    const namaTanaman = tanamanSelect.selectedOptions[0].dataset.nama;
+    const hasilPanen = parseFloat(document.getElementById('hasil').value) || 0;
+
+    if (hasilPanen <= 0) {
+        alert('Masukkan total hasil panen yang valid!');
+        return;
+    }
+
+    let zakatKg = 0;
+    if (hasilPanen >= nisab) {
+        zakatKg = hasilPanen * tarif;
+    }
+
+    const url = `hasil.html?hasil=${zakatKg}&tarif=${tarif}&panen=${hasilPanen}&nama=${encodeURIComponent(namaTanaman)}`;
+    window.location.href = url;
+});
+</script>
+
+</body>
+</html>
